@@ -1,0 +1,48 @@
+package io.github.heatwaveqc.tyr.prefab.mixin;
+import com.prefab.structures.base.Structure;
+import com.prefab.structures.config.HouseConfiguration;
+import com.prefab.structures.predefined.StructureHouse;
+import io.github.heatwaveqc.tyr.prefab.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.*;
+
+@Mixin(value=HouseConfiguration.class, remap=false)
+public abstract class HouseConfigurationMixin implements HouseSelection {
+    @Unique private String tyrPrefab$houseId="";
+    @Unique private String tyrPrefab$houseHash="";
+    @Override public String tyrPrefab$id(){return tyrPrefab$houseId;}
+    @Override public String tyrPrefab$digest(){return tyrPrefab$houseHash;}
+    @Override public void tyrPrefab$select(String id,String hash){tyrPrefab$houseId=id;tyrPrefab$houseHash=hash;}
+    @Inject(method="WriteToCompoundTag",at=@At("RETURN"))
+    private void tyrPrefab$write(CallbackInfoReturnable<CompoundTag> cir){
+        if(!tyrPrefab$houseId.isEmpty()){
+            cir.getReturnValue().putString("tyr_prefab_house",tyrPrefab$houseId);
+            cir.getReturnValue().putString("tyr_prefab_digest",tyrPrefab$houseHash);
+        }
+    }
+    @Inject(method="ReadFromCompoundTag(Lnet/minecraft/nbt/CompoundTag;)Lcom/prefab/structures/config/HouseConfiguration;",at=@At("RETURN"))
+    private void tyrPrefab$read(CompoundTag tag,CallbackInfoReturnable<HouseConfiguration> cir){
+        if(tag!=null && cir.getReturnValue()!=null && (tag.contains("tyr_prefab_house") || tag.contains("tyr_prefab_digest"))){
+            String id=tag.getString("tyr_prefab_house");
+            ((HouseSelection)(Object)cir.getReturnValue()).tyrPrefab$select(id.isEmpty()?"!":id,tag.getString("tyr_prefab_digest"));
+        }
+    }
+    @Inject(method="ConfigurationSpecificBuildStructure",at=@At("HEAD"),cancellable=true)
+    private void tyrPrefab$guard(Player player,ServerLevel level,BlockPos pos,CallbackInfo ci){
+        if(!tyrPrefab$houseId.isEmpty() && HouseCatalog.find(tyrPrefab$houseId,tyrPrefab$houseHash)==null){
+            player.sendSystemMessage(Component.literal("[Tyr Prefab] House unavailable or catalog version mismatch."));
+            ci.cancel();
+        }
+    }
+    @Redirect(method="ConfigurationSpecificBuildStructure",at=@At(value="INVOKE",target="Lcom/prefab/structures/predefined/StructureHouse;CreateInstance(Ljava/lang/String;Ljava/lang/Class;)Lcom/prefab/structures/base/Structure;"))
+    private Structure tyrPrefab$resolve(String resource,Class<? extends Structure> type){
+        if(tyrPrefab$houseId.isEmpty())return Structure.CreateInstance(resource,type);
+        return new NativeCatalogHouse(HouseCatalog.find(tyrPrefab$houseId,tyrPrefab$houseHash));
+    }
+}

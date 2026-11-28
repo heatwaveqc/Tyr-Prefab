@@ -1,0 +1,25 @@
+# Tyr Prefab — native catalog pilot
+
+Owner direction 2026-11-28, TMM #804. Standalone addon module for Minecraft 1.21.1, NeoForge 21.1.265, Java 21, exact Prefab 1.0.9. No TMM or Custom Addon dependency. Initial implementation is a **draft, not compiled or accepted**. Do not install/index until reviewed.
+
+## Content pack contract
+
+Copy the same operator-authored `config/tyr_prefab/houses.json` and native Prefab scanner-exported gzip JSON files to client and server. Restart to reload. Add custom thumbnail textures in a normal resource pack. Example:
+
+```json
+{"schema":1,"houses":[{"id":"example:oak_lodge","name":"Oak Lodge","file":"oak_lodge.gz","sha256":"<actual lowercase SHA-256 of gzip bytes>","picture":"example:textures/gui/oak_lodge.png"}]}
+```
+
+The ordered list extends the enabled native starter styles; no enum injection, no custom packet type, no replacement placement engine. The original Starter House item is unchanged. Custom authored houses use Prefab's base Structure so their blocks and block entities are retained without stock house-specific automatic furnishings. Native preview, native position/facing serialization, native build result, native item consumption and built-house flag remain authoritative. The catalog is operator-controlled and the server matches ID + exact digest; only local approved files, not player uploads. One enabled stock style is sufficient; the zero-stock-style configuration is an outstanding UI edge case. Initially rejects entity-spawning structures, invalid/out-of-footprint blocks, oversized assets and unloaded destination chunks.
+
+## Development
+
+`gradle -p compat/tyr-prefab test` (Java 21, Gradle 8.12+). For a local exact binary use `-PprefabJar=/path/to/prefab-neoforge-1.0.9.jar`; build verifies SHA-512. No external JAR committed. The native format and hooks were inspected via javap on the exact 9,191,338-byte Prefab 1.0.9 file, SHA-512 f395c56c2c5ebb2b2852570a49e4d0a2a356e0797c69c2cb24e510be9587e06edb5bc978e8e59541e02a5dd5cf5143c9820949133fa4908645233194224f66cf (see canonical pack pin for exact digest).
+
+## Required next slices
+
+- Compile/test mixin target descriptors against the exact NeoForge environment; verify the UI branch for zero/one/many enabled stock styles and cached selected custom preview, rotation, failure handling, client/server catalog mismatch.
+- Convert and audit 18 existing TMM NBT generators to native Prefab data (including origin, shape, air, sub-blocks, block state and tile NBT fidelity); no house redesign. Native scan-export format is the first supported data format, vanilla NBT import is not yet implemented. Decide data-driven optional native shaft support for authored structures while preserving stock behavior; no silently discarded features.
+- Validate native FTB Chunks and TreeChop behavior, bounds, strict mode, block-entity inventories, hostile packets, double-submit, held-item selection, partial failure; native stock packet path needs its own authority audit. No new gameplay authorization implied.
+- Progression writer replaces 19 per-house rewards with one ordinary native Starter House entitlement only after addon integration/QA; reconcile existing paper rewards without duplicate houses. The addon does not know TMM graduation or quest policy. Retire Custom Addon/LDLib2 only after checking other dependencies and proven parity.
+- Integration writer owns Packwiz/index/manifests and runtime inclusion. No assembly, game boot, Prism or release authorized by this PR.
