@@ -8,7 +8,7 @@ public final class CatalogManifest {
     private static final Pattern FILE = Pattern.compile("[a-zA-Z0-9_-]+\\.gz");
     private static final Pattern HASH = Pattern.compile("[0-9a-f]{64}");
     private static final Pattern IMAGE = Pattern.compile("[a-z0-9_-]+:textures/[a-z0-9_/-]+\\.png");
-    public record House(String id, String name, String file, String sha256, String picture) {}
+    public record House(String id, String name, String file, String sha256, String picture, boolean preserveOmitted) {}
     private record Manifest(int schema, List<House> houses) {}
     public static List<House> parse(String json) {
         Manifest m = new Gson().fromJson(json, Manifest.class);

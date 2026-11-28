@@ -15,12 +15,15 @@ import net.neoforged.fml.loading.FMLPaths;
 public final class HouseCatalog {
     private static final int MAX_COMPRESSED = 8 * 1024 * 1024;
     private static final int MAX_EXPANDED = 32 * 1024 * 1024;
-    private static final int MAX_TOTAL = 96 * 1024 * 1024;
+    private static final int MAX_TOTAL = 192 * 1024 * 1024;
     private static final Gson GSON = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
-    public record Entry(CatalogManifest.House metadata, String nativeJson) {
+    public record Entry(CatalogManifest.House metadata, byte[] nativeGzip) {
         public Structure freshStructure() {
             // Identical deserialization strategy to Prefab Structure.CreateInstance.
-            return Objects.requireNonNull(GSON.fromJson(nativeJson, Structure.class));
+            try {
+                return Objects.requireNonNull(GSON.fromJson(new String(inflate(nativeGzip), StandardCharsets.UTF_8),
+                    metadata.preserveOmitted() ? SparseCatalogStructure.class : Structure.class));
+            } catch (IOException ex) { throw new IllegalArgumentException("Invalid native gzip", ex); }
         }
     }
     private static final class Snapshot {
@@ -43,19 +46,23 @@ public final class HouseCatalog {
                 byte[] bytes = read(root.resolve(h.file()), MAX_COMPRESSED);
                 String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
                 if (!hash.equals(h.sha256())) throw new IOException("Digest mismatch: " + h.id());
-                byte[] nativeBytes;
-                try (var gzip = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
-                    nativeBytes = gzip.readNBytes(MAX_EXPANDED + 1);
-                }
+                byte[] nativeBytes = inflate(bytes);
                 if (nativeBytes.length > MAX_EXPANDED || (total += nativeBytes.length) > MAX_TOTAL)
                     throw new IOException("Catalog exceeds decompression budget");
-                Entry entry = new Entry(h, new String(nativeBytes, StandardCharsets.UTF_8));
+                Entry entry = new Entry(h, bytes);
                 result.add(entry);
             }
             return List.copyOf(result);
         } catch (Exception ex) {
             TyrPrefab.LOGGER.error("Tyr Prefab catalog rejected; stock houses remain available", ex);
             return List.of();
+        }
+    }
+    private static byte[] inflate(byte[] bytes) throws IOException {
+        try (var gzip = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
+            byte[] result = gzip.readNBytes(MAX_EXPANDED + 1);
+            if (result.length > MAX_EXPANDED) throw new IOException("Expanded house too large");
+            return result;
         }
     }
     private static byte[] read(Path path, int limit) throws IOException {
