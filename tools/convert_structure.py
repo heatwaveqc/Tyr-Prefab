@@ -32,10 +32,10 @@ def geometry(size, grade, face):
     # Native clear extends counter-clockwise and opposite from its starting corner.
     # The external clicked anchor is at the center of the authored front, one block outside.
     anchor,corner,width,length={
-        "north":((w//2,grade,-1),(w-1,0,0),w,l),
-        "east":((w,grade,l//2),(w-1,0,l-1),l,w),
-        "south":((w//2,grade,l),(0,0,l-1),w,l),
-        "west":((-1,grade,l//2),(0,0,0),l,w)
+        "north":((w//2,grade,-1),(0,0,l-1),w,l),
+        "east":((w,grade,l//2),(0,0,0),l,w),
+        "south":((w//2,grade,l),(w-1,0,0),w,l),
+        "west":((-1,grade,l//2),(w-1,0,l-1),l,w)
     }[face]
     clear={"shape":{"width":width,"height":h-1,"length":length,"direction":face},
            "startingPosition":offset(corner,anchor)}

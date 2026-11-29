@@ -34,6 +34,12 @@ def run(output):
             filename=key+".gz"; (config/filename).write_bytes(data)
             entries.append(dict(id="tmm:"+key,name=choices[key],file=filename,
                 sha256=report["native_sha256"],picture="prefab:textures/item/item_house.png",preserveOmitted=True))
+            if key=="dwarven_foundry":
+                policy=json.loads((work/"design/dwarven-foundry-v1/shaft-placement-policy.json").read_text())
+                def relative(pos): return [x-y for x,y in zip(pos,report["anchor"])]
+                entries[-1]["mineShaft"]=dict(hatch=relative(policy["hatch"]),
+                    bottomLadder=relative(policy["templateBottomLadder"]),
+                    ladderFacing=policy["ladderFacing"],includeChest=False)
             reports.append(dict(id=key,**report,anchor_evidence=anchor["evidence"]))
         if len(entries)!=18 or sum(x["expanded_bytes"] for x in reports)>192*1024*1024:
             raise ValueError("Catalog limit exceeded")

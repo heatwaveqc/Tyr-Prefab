@@ -1,1 +1,1 @@
-{"required":true,"minVersion":"0.8","package":"io.github.heatwaveqc.tyr.prefab.mixin","compatibilityLevel":"JAVA_21","mixins":["HouseConfigurationMixin"],"client":["GuiHouseMixin"],"injectors":{"defaultRequire":1}}
+{"required":true,"minVersion":"0.8","package":"io.github.heatwaveqc.tyr.prefab.mixin","compatibilityLevel":"JAVA_21","mixins":["HouseConfigurationMixin","BuildingMethodsMixin"],"client":["GuiHouseMixin"],"injectors":{"defaultRequire":1}}

@@ -62,6 +62,10 @@ public abstract class GuiHouseMixin extends GuiStructure {
         selectedStructure=preview;
         btnHouseStyle.setMessage(Component.literal(entry.metadata().name()));
         tyrPrefab$authoredControls(false);
+        if(btnAddMineShaft!=null) {
+            btnAddMineShaft.active=entry.metadata().mineShaft()!=null;
+            if(!btnAddMineShaft.active) btnAddMineShaft.setIsChecked(false);
+        }
     }
     @Unique private void tyrPrefab$stock(){
         tyrPrefab$selection().tyrPrefab$select("","");
