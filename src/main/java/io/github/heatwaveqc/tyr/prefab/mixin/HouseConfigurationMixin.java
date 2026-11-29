@@ -23,15 +23,6 @@ public abstract class HouseConfigurationMixin implements HouseSelection {
     @Override public void tyrPrefab$select(String id,String hash){tyrPrefab$houseId=id;tyrPrefab$houseHash=hash;}
     @Inject(method="WriteToCompoundTag",at=@At("RETURN"))
     private void tyrPrefab$write(CallbackInfoReturnable<CompoundTag> cir){
-        // The native success handler shrinks whichever hand it resolves, so
-        // protect both stock and catalog requests against empty-hand/replayed packets.
-        if (!(player instanceof ServerPlayer sp) || sp.isSpectator() || sp.serverLevel()!=level
-            || !sp.getServer().isSameThread() || pos==null
-            || sp.distanceToSqr(pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5)>64
-            || (sp.getMainHandItem().getItem()!=ModRegistryBase.House && sp.getOffhandItem().getItem()!=ModRegistryBase.House)) {
-            player.sendSystemMessage(Component.literal("[Tyr Prefab] Hold a Starter House near the selected site."));
-            ci.cancel(); return;
-        }
         if(!tyrPrefab$houseId.isEmpty()){
             cir.getReturnValue().putString("tyr_prefab_house",tyrPrefab$houseId);
             cir.getReturnValue().putString("tyr_prefab_digest",tyrPrefab$houseHash);
@@ -46,6 +37,15 @@ public abstract class HouseConfigurationMixin implements HouseSelection {
     }
     @Inject(method="ConfigurationSpecificBuildStructure",at=@At("HEAD"),cancellable=true)
     private void tyrPrefab$guard(Player player,ServerLevel level,BlockPos pos,CallbackInfo ci){
+        // The native success handler shrinks whichever hand it resolves, so
+        // protect both stock and catalog requests against empty-hand/replayed packets.
+        if (!(player instanceof ServerPlayer sp) || sp.isSpectator() || sp.serverLevel()!=level
+            || !sp.getServer().isSameThread() || pos==null
+            || sp.distanceToSqr(pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5)>64
+            || (sp.getMainHandItem().getItem()!=ModRegistryBase.House && sp.getOffhandItem().getItem()!=ModRegistryBase.House)) {
+            player.sendSystemMessage(Component.literal("[Tyr Prefab] Hold a Starter House near the selected site."));
+            ci.cancel(); return;
+        }
         if(!tyrPrefab$houseId.isEmpty() && HouseCatalog.find(tyrPrefab$houseId,tyrPrefab$houseHash)==null){
             player.sendSystemMessage(Component.literal("[Tyr Prefab] House unavailable or catalog version mismatch."));
             ci.cancel();
