@@ -6,6 +6,9 @@ import com.prefab.structures.config.HouseConfiguration;
 import com.prefab.structures.predefined.StructureHouse;
 import io.github.heatwaveqc.tyr.prefab.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +48,16 @@ public abstract class HouseConfigurationMixin implements HouseSelection {
             || (sp.getMainHandItem().getItem()!=ModRegistryBase.House && sp.getOffhandItem().getItem()!=ModRegistryBase.House)) {
             player.sendSystemMessage(Component.literal("[Tyr Prefab] Hold a Starter House near the selected site."));
             ci.cancel(); return;
+        }
+        ItemStack held=sp.getMainHandItem().getItem()==ModRegistryBase.House ? sp.getMainHandItem() : sp.getOffhandItem();
+        CustomData custom=held.get(DataComponents.CUSTOM_DATA);
+        if(custom!=null) {
+            CompoundTag tag=custom.copyTag();
+            if(tag.contains("tyr_prefab_reward_owner") &&
+                (!tag.hasUUID("tyr_prefab_reward_owner") || !sp.getUUID().equals(tag.getUUID("tyr_prefab_reward_owner")))) {
+                player.sendSystemMessage(Component.literal("[Tyr Prefab] This personal Starter House reward belongs to another player."));
+                ci.cancel(); return;
+            }
         }
         if(!tyrPrefab$houseId.isEmpty() && HouseCatalog.find(tyrPrefab$houseId,tyrPrefab$houseHash)==null){
             player.sendSystemMessage(Component.literal("[Tyr Prefab] House unavailable or catalog version mismatch."));
