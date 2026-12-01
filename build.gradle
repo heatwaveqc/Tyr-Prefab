@@ -1,0 +1,44 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+group = 'io.github.heatwaveqc.tyr'
+version = '0.1.0-dev'
+base { archivesName = 'tyr_prefab' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = project.neo_version
+    mods { tyr_prefab { sourceSet(sourceSets.main) } }
+}
+repositories { mavenCentral() }
+def prefab = layout.buildDirectory.file('dependencies/prefab-neoforge-1.0.9.jar')
+def preparePrefab = tasks.register('preparePrefab') {
+    outputs.file(prefab)
+    outputs.upToDateWhen { false }
+    doLast {
+        def target = prefab.get().asFile
+        target.parentFile.mkdirs()
+        def expected = 'f395c56c2c5ebb2b2852570a49e4d0a2a356e0797c69c2cb24e510be9587e06edb5bc978e8e59541e02a5dd5cf5143c9820949133fa4908645233194224f66cf'
+        def hash = { File f -> java.security.MessageDigest.getInstance('SHA-512').digest(f.bytes).encodeHex().toString() }
+        if (!target.isFile() || hash(target) != expected) {
+            def temp = new File(target.parentFile, target.name + '.tmp')
+            try {
+                if (project.hasProperty('prefabJar')) temp.bytes = file(project.property('prefabJar')).bytes
+                else new URI('https://cdn.modrinth.com/data/pTJ1ZloG/versions/1SASoUIC/prefab-neoforge-1.0.9.jar').toURL().withInputStream { input -> temp.withOutputStream { output -> output << input } }
+                if (hash(temp) != expected) throw new GradleException('Prefab 1.0.9 checksum mismatch')
+                java.nio.file.Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } finally { temp.delete() }
+        }
+    }
+}
+dependencies {
+    compileOnly files(prefab)
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.named('compileJava') { dependsOn preparePrefab }
+tasks.named('test', Test) { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.withType(Jar).configureEach { from('LICENSE'); from('THIRD_PARTY_NOTICES.md') }

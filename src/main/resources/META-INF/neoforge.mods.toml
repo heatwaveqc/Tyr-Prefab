@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="tyr_prefab"
+version="0.1.0-dev"
+displayName="Tyr Prefab"
+description="Data-driven house catalog extending the native Prefab construction engine."
+[[mixins]]
+config="tyr_prefab.mixins.json"
+[[dependencies.tyr_prefab]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.tyr_prefab]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.tyr_prefab]]
+modId="prefab"
+type="required"
+versionRange="[1.0.9]"
+ordering="AFTER"
+side="BOTH"
