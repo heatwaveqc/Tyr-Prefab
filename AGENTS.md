@@ -9,12 +9,12 @@ Before mutations retrieve shared AGENTS.md and applicable routes at the exact pi
 ## Local contract
 - Purpose: Standalone addon to Prefab providing a data-driven housing catalog and native placement integration. Preserve upstream ownership, native placement/validation and exact provider compatibility; pack-authored houses, thumbnails, unlocks and balance belong in packs.
 - Scope: Import existing addon and its tests/history before extending it. Confirm Prefab 1.0.9 and exact donor dependency pins; no new placement engine or speculative API.
-- State: bootstrap only. Existing donor `heatwaveqc/Too-Much-Magic-Modpack/compat/tyr-prefab` remains authoritative until reviewed migration and consumer handoff.
+- State: historical import merged in #3; standalone source destination. Existing installed donor and donor workstreams remain authoritative until reviewed consumer handoff. No release implied.
 - Design and ledger: GitHub issues and reviewed PRs are canonical. Preserve source history, licenses, tests, IDs and compatibility. Follow pinned status vocabulary; textual fallback if label administration unavailable.
 - Writers: one writer per coherent workstream. Tyr Dev ecosystem integration manager is the designated destination integrator under owner delegation for new product repositories; shared review and checks apply. No donor authority or release authority implied. Escalate unresolved product decisions.
 - Branches: main only permanent initially; temporary issue-linked PR branches from main. No force pushes or unapproved retirement.
-- Checks: documentation review at bootstrap; establish scoped compilation and unit tests after import. Use exact candidate evidence; no readiness claims before verification.
+- Checks: owner-authorized module CI on PRs and main (Java 21, Gradle 9.2.1, check jar plus Python conversion fixtures and pinned native Prefab metadata); require exact candidate evidence and nonempty JUnit. No gameplay acceptance or binary publication implied.
 - Build/runtime/release: routine module CI under shared policy; no full pack assembly, game launch, publishing or consumer cutover without applicable explicit approval. No secrets in source. Immutable reviewed artifacts for consumers.
-- Integration operations: no queue or scheduled agent installed yet; use bounded manual review per pinned integration-manager role until repository-native evidence tooling is adopted. Owner-authorized one-time source import tracked in #2; no other new automation authorized.
+- Integration operations: no queue or scheduled agent installed yet; use bounded manual review per pinned integration-manager role until repository-native evidence tooling is adopted. Source import #2 completed. CI adoption #4; no other new automation authorized.
 - Initial target: Minecraft 1.21.1, NeoForge, Java 21; verify exact loader/mappings/provider pins from donor.
 

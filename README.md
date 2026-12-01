@@ -1,5 +1,7 @@
 # Tyr Prefab — native catalog pilot
 
+**Standalone source:** imported in [PR #3](https://github.com/heatwaveqc/Tyr-Prefab/pull/3); pack instructions below describe historical donor integration. Run `gradle --no-daemon check jar` with Java 21 / Gradle 9.2.1. No installed cutover or release implied.
+
 Owner direction 2026-11-28, TMM #804. Standalone addon module for Minecraft 1.21.1, NeoForge 21.1.265, Java 21, exact Prefab 1.0.9. No TMM or Custom Addon dependency. Initial implementation is a **draft, not compiled or accepted**. Do not install/index until reviewed.
 
 ## Content pack contract
