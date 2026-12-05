@@ -1,0 +1,52 @@
+{
+  "candidate_targets": [
+    "main"
+  ],
+  "candidate_workflow": "module-ci.yml",
+  "dashboard_issue": 9,
+  "default_branch": "main",
+  "ledger_issue": 12,
+  "ordinary_policy": {
+    "main": {
+      "paths": [
+        "docs/native-integration-acceptance.md"
+      ],
+      "workflows": {
+        "module-ci.yml": {
+          "allowed_skipped": [],
+          "blob": "6763d78cf33d2bb713c76b0a91f14fc7c85e725c",
+          "jobs": [
+            "module / verify",
+            "converter-fixtures"
+          ]
+        }
+      }
+    }
+  },
+  "packwiz_targets": [],
+  "publishers": [
+    "heatwaveqc"
+  ],
+  "queue_workflow": "integration-inventory.yml",
+  "receipt_policy": {
+    "main": {
+      "fields": [
+        "identity",
+        "freshness"
+      ],
+      "job": "module / verify",
+      "steps": [
+        "Checkout exact candidate",
+        "Verify checkout and toolchain selection",
+        "Compile, run module checks, build local JAR",
+        "Verify tests, JAR metadata and record artifact provenance",
+        "Retain verification evidence"
+      ]
+    }
+  },
+  "repository": "heatwaveqc/Tyr-Prefab",
+  "schema": 1,
+  "targets": [
+    "main"
+  ]
+}
