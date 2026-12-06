@@ -58,7 +58,7 @@
     "verified_at": "2026-12-05T19:03:35Z"
   },
   "caller": "native-clean.yml",
-  "candidate_workflow_blob": "046fda83c86802c84aaf64b43db4a11d9efc8ba7",
+  "candidate_workflow_blob": "8cfccc26ae99040453c8b817f000ee42d164beb9",
   "integrator_ids": [
     22598785
   ],
@@ -76,18 +76,26 @@
       {
         "app_id": 15368,
         "context": "module / verify",
-        "identity_format": "module-commit-v1",
+        "identity_format": "module-scope-v1",
         "required_steps": [
           "Checkout exact candidate",
           "Verify checkout and toolchain selection",
+          "Classify exact candidate and verify full baseline"
+        ],
+        "workflow": "module-ci.yml",
+        "workflow_blob": "8cfccc26ae99040453c8b817f000ee42d164beb9",
+        "workflow_id": 437550894,
+        "allowed_skipped_steps": [
+          "Retain Markdown-only validation evidence",
+          "Run actions/setup-java@v4",
+          "Run gradle/actions/setup-gradle@v4",
           "Compile, run module checks, build local JAR",
           "Retain separate bounded-CI diagnostic evidence",
           "Verify tests, JAR metadata and record artifact provenance",
-          "Retain verification evidence"
-        ],
-        "workflow": "module-ci.yml",
-        "workflow_blob": "046fda83c86802c84aaf64b43db4a11d9efc8ba7",
-        "workflow_id": 437550894
+          "Retain verification evidence",
+          "Post Run gradle/actions/setup-gradle@v4",
+          "Post Run actions/setup-java@v4"
+        ]
       },
       {
         "app_id": 15368,
@@ -99,7 +107,7 @@
           "Test standalone conversion fixtures"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "046fda83c86802c84aaf64b43db4a11d9efc8ba7",
+        "workflow_blob": "8cfccc26ae99040453c8b817f000ee42d164beb9",
         "workflow_id": 437550894
       }
     ],
@@ -113,5 +121,5 @@
   "repository": "heatwaveqc/Tyr-Prefab",
   "schema": 2,
   "target": "main",
-  "tooling_sha": "a3d02b950e4a28458d606fdf96c8640b732ff215"
+  "tooling_sha": "d2c0c3bf339dc53b7a30ef6e0a99a45ca74f795c"
 }
