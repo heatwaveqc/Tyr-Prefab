@@ -58,7 +58,7 @@
     "verified_at": "2026-12-05T19:03:35Z"
   },
   "caller": "native-clean.yml",
-  "candidate_workflow_blob": "8cfccc26ae99040453c8b817f000ee42d164beb9",
+  "candidate_workflow_blob": "279c852b671c3b9ae98f68ea0f5330e4095f6d51",
   "integrator_ids": [
     22598785
   ],
@@ -83,7 +83,7 @@
           "Classify exact candidate and verify full baseline"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "8cfccc26ae99040453c8b817f000ee42d164beb9",
+        "workflow_blob": "279c852b671c3b9ae98f68ea0f5330e4095f6d51",
         "workflow_id": 437550894,
         "allowed_skipped_steps": [
           "Retain Markdown-only validation evidence",
@@ -107,7 +107,7 @@
           "Test standalone conversion fixtures"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "8cfccc26ae99040453c8b817f000ee42d164beb9",
+        "workflow_blob": "279c852b671c3b9ae98f68ea0f5330e4095f6d51",
         "workflow_id": 437550894
       }
     ],
