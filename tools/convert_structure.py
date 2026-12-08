@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import nbtlib
+from native_geometry import validate_construction_bounds
 
 FACES = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
 AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
@@ -32,10 +33,10 @@ def geometry(size, grade, face):
     # Native clear extends counter-clockwise and opposite from its starting corner.
     # The external clicked anchor is at the center of the authored front, one block outside.
     anchor,corner,width,length={
-        "north":((w//2,grade,-1),(0,0,l-1),w,l),
-        "east":((w,grade,l//2),(0,0,0),l,w),
-        "south":((w//2,grade,l),(w-1,0,0),w,l),
-        "west":((-1,grade,l//2),(w-1,0,l-1),l,w)
+        "north":((w//2,grade,-1),(w-1,0,0),w,l),
+        "east":((w,grade,l//2),(w-1,0,l-1),l,w),
+        "south":((w//2,grade,l),(0,0,l-1),w,l),
+        "west":((-1,grade,l//2),(0,0,0),l,w)
     }[face]
     clear={"shape":{"width":width,"height":h-1,"length":length,"direction":face},
            "startingPosition":offset(corner,anchor)}
@@ -91,6 +92,7 @@ def convert(path, name, grade, face):
             if nbtlib.parse_nbt(snbt)!=payload: raise ValueError(f"SNBT round trip failed at {p}")
             tiles.append(dict(entityDomain=td,entityName=tn,startingPosition=pos,entityNBTData=snbt))
     native=dict(name=name,clearSpace=clear,blocks=blocks,tileEntities=tiles,entities=[])
+    validate_construction_bounds(native)
     # Independent coordinate and state reconstruction before serialization.
     restored={}
     for b in blocks:
