@@ -9,16 +9,39 @@ class ConversionTests(unittest.TestCase):
             self.assertEqual(c["shape"]["height"],3)
             self.assertEqual(c["shape"]["width"]*c["shape"]["length"],15)
             self.assertEqual(inverse(c["startingPosition"])[1],-2)
-            # Prefab PositionOffset uses authored.opposite()==placement facing for identity.
-            # Check all four native clear corners cover the exact NBT box.
-            start=tuple(x+y for x,y in zip(inverse(c["startingPosition"]),a))
-            fx,fz=FACES[face]
-            ccw=(-fz,fx)
-            end=(start[0]+ccw[0]*(c["shape"]["width"]-1)+fx*(c["shape"]["length"]-1),
-                 start[1]+c["shape"]["height"],
-                 start[2]+ccw[1]*(c["shape"]["width"]-1)+fz*(c["shape"]["length"]-1))
-            self.assertEqual(tuple(min(x,y) for x,y in zip(start,end)),(0,0,0))
-            self.assertEqual(tuple(max(x,y) for x,y in zip(start,end)),(2,3,4))
+            from native_geometry import construction_bounds
+            low,high=construction_bounds(c,origin=a,facing=face)
+            self.assertEqual(low,(0,0,0))
+            self.assertEqual(high,(2,3,4))
+    def test_original_corners_rejected_for_each_authored_face(self):
+        from convert_structure import offset
+        from native_geometry import validate_construction_bounds
+        old={"north":(0,0,4),"east":(0,0,0),"south":(2,0,0),"west":(2,0,4)}
+        for face in FACES:
+            with self.subTest(face=face):
+                anchor,clear=geometry((3,4,5),2,face)
+                fixture={"name":"asymmetric regression","clearSpace":clear,
+                         "blocks":[{"startingPosition":offset((0,0,0),anchor),
+                                    "subBlock":{"startingPosition":offset((2,3,4),anchor)}}],
+                         "tileEntities":[{"startingPosition":offset((1,1,2),anchor)}]}
+                validate_construction_bounds(fixture)
+                clear["startingPosition"]=offset(old[face],anchor)
+                with self.assertRaisesRegex(ValueError,"outside native"):
+                    validate_construction_bounds(fixture)
+    def test_subblocks_and_block_entities_outside_bounds_are_rejected(self):
+        from convert_structure import offset
+        from native_geometry import validate_construction_bounds
+        import copy
+        anchor,clear=geometry((3,4,5),2,"north")
+        fixture={"name":"containment types","clearSpace":clear,
+                 "blocks":[{"startingPosition":offset((0,0,0),anchor)}],"tileEntities":[]}
+        for kind in ("sub-block","block-entity"):
+            candidate=copy.deepcopy(fixture)
+            outside={"startingPosition":offset((3,1,2),anchor)}
+            if kind=="sub-block": candidate['blocks'][0]['subBlock']=outside
+            else: candidate['tileEntities'].append(outside)
+            with self.subTest(kind=kind),self.assertRaisesRegex(ValueError,kind):
+                validate_construction_bounds(candidate)
     def test_sparse_furnished(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"test.nbt"
